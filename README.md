@@ -34,9 +34,15 @@ scripts/stop-client.sh
 | `--instance NAME` | クライアントの名前。ゲームディレクトリが `run/NAME` になる(既定 `default`) |
 | `--port PORT` | MCP のポート(既定 25580)。クライアントごとに変える |
 | `--username NAME` | オフラインのプレイヤー名 |
-| `--real-account` | DevAuth で Microsoft アカウントにログインする。初回だけ `launch.log` に出る URL をブラウザで開いて認証する。以後はトークンが `~/.devauth` に保存される |
+| `--real-account` | DevAuth で Microsoft アカウントにログインする。初回はブラウザに Microsoft のログイン画面が開く(URL は標準エラーにも出る)。以後は `~/.devauth` に保存されたログインを使うので操作は不要 |
+| `--account NAME` | ログインに使う DevAuth のアカウント名(既定 `main`)。`~/.devauth/config.toml` に定義があり、`alt` を指定すれば 2 つ目のアカウントでログインできる |
 | `--minimized` | 起動完了後にウィンドウを最小化する |
 | `--timeout SECONDS` | 起動完了を待つ秒数(既定 300) |
+
+`--real-account` の注意:
+
+- ログインの受け取りに `127.0.0.1:3000` を使います。初回ログインのときは、このポートを使う開発サーバーなどを止めておいてください
+- ログイン情報(更新用トークンを含む)は `~/.devauth/microsoft_accounts.json` に平文で保存されます。他人と共有するマシンでは `chmod 600` を掛けるか、使い終わったら削除してください
 
 起動完了は `GET http://127.0.0.1:PORT/health` の `"ready":true` か、`run/NAME/mc-client-mcp/ready.json` の有無でも判定できます。
 
@@ -173,7 +179,7 @@ MCP の 1 往復は数 tick かかるので、間隔が問題になる操作は 
 ## 未対応・未確認
 
 - 未対応: 経路探索による移動、金床や看板への文字入力、コマンド補完の取得
-- 未確認: `--real-account` でのログイン(ブラウザでの認証が要るため)、リソースパックの自動受け入れ、通常のランチャーに jar を入れての起動、Linux での動作。それ以外は macOS 上で Paper 1.21.8 に接続して確認済みです
+- 未確認: リソースパックの自動受け入れ、通常のランチャーに jar を入れての起動、Linux での動作。それ以外は macOS 上で Paper 1.21.8 に接続して確認済みです
 
 ## ライセンス
 
