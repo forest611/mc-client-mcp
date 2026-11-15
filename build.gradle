@@ -30,6 +30,8 @@ loom {
     runs {
         client {
             runDir "run/${launchProp('instance') ?: 'default'}"
+            // Lets scripts/stop-client.sh find the game process even before the client is ready.
+            vmArg "-Dmc-client-mcp.instance=${launchProp('instance') ?: 'default'}"
             if (launchProp('port')) {
                 vmArg "-Dmc-client-mcp.port=${launchProp('port')}"
             }
