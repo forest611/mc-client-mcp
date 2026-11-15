@@ -11,6 +11,7 @@ Usage: scripts/launch-client.sh [options]
   --port PORT        MCP port on 127.0.0.1 (default: 25580). Give each instance its own port.
   --username NAME    Offline player name. The same name always gets the same UUID on an offline-mode server.
   --real-account     Log in with a real Microsoft account through DevAuth (first run asks for a browser login).
+  --account NAME     DevAuth account entry to log in with (default: main; see ~/.devauth/config.toml)
   --minimized        Minimize the window once the client has started.
   --timeout SECONDS  How long to wait for the client to become ready (default: 300)
 USAGE
@@ -20,6 +21,7 @@ instance=default
 port=25580
 username=
 real_account=false
+account=main
 minimized=false
 timeout=300
 
@@ -29,6 +31,7 @@ while [[ $# -gt 0 ]]; do
         --port) port=$2; shift 2 ;;
         --username) username=$2; shift 2 ;;
         --real-account) real_account=true; shift ;;
+        --account) account=$2; shift 2 ;;
         --minimized) minimized=true; shift ;;
         --timeout) timeout=$2; shift 2 ;;
         -h|--help) usage; exit 0 ;;
@@ -47,7 +50,8 @@ if curl -fs --max-time 2 "$health" >/dev/null 2>&1; then
     exit 1
 fi
 
-args=("-Pmc-client-mcp.instance=$instance" "-Pmc-client-mcp.port=$port" "-Pmc-client-mcp.realAccount=$real_account" "-Pmc-client-mcp.minimized=$minimized")
+args=("-Pmc-client-mcp.instance=$instance" "-Pmc-client-mcp.port=$port" "-Pmc-client-mcp.realAccount=$real_account"
+      "-Pmc-client-mcp.account=$account" "-Pmc-client-mcp.minimized=$minimized")
 if [[ -n "$username" ]]; then
     args+=("-Pmc-client-mcp.username=$username")
 fi

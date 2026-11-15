@@ -41,6 +41,8 @@ loom {
             }
             // DevAuth logs in with a real Microsoft account; it stays inert unless enabled here.
             vmArg "-Ddevauth.enabled=${launchProp('realAccount') ?: 'false'}"
+            // DevAuth has no default account: name one of the entries in its config (~/.devauth/config.toml).
+            vmArg "-Ddevauth.account=${launchProp('account') ?: 'main'}"
         }
     }
 }
