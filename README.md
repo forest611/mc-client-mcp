@@ -83,7 +83,7 @@ claude mcp add --transport http minecraft http://127.0.0.1:25580/mcp
 | ブロック | `raycast` `use_on_block` `attack_block` `break_block` `place_block` `use_item` | 右クリック・左クリック・破壊・設置と、サーバーに戻されたかの判定 |
 | エンティティ | `use_on_entity` `attack_entity` | エンティティの右クリック・左クリック |
 | GUI | `screen` `click_slot` `close_screen` `wait_screen` `click_button` | 画面の中身の取得、スロットのクリック、開閉の待機 |
-| チャット | `send_chat` `send_command` `messages` `wait_message` | チャットとコマンドの送信、受け取ったメッセージの取得と待機 |
+| チャット | `send_chat` `send_command` `messages` `wait_message` `click_chat` | チャットとコマンドの送信、受け取ったメッセージの取得と待機、メッセージ内のクリック可能な部分のクリック |
 | 観測 | `get_block` `entities` `screenshot` | クライアントから見たブロックとエンティティ(パケットだけで送られたものを含む)、スクリーンショット |
 | イベント | `events` `wait_event` `wait_ticks` | クライアントが受け取った変化の時系列の取得と待機 |
 | タイミング | `run_sequence` | 複数の操作を tick 単位の間隔でまとめて実行 |
@@ -125,6 +125,29 @@ wait_message {"pattern": "リロードしました", "after_seq": 120}
 | `unacknowledged` | 確認応答が時間内に来なかった |
 
 同じ内容はイベントにも残ります。`block_change` の `source` が `prediction` ならクライアントの予測、`server_correction` ならサーバーによる巻き戻しです。
+
+### チャットのクリック
+
+メッセージのイベントには、クリックできる部分が `clicks`(番号・文字・動作・値・ホバー文)として、ホバー文だけの部分が `hovers` として入ります。
+
+```
+wait_message {"pattern": "申請"}
+  → {"event": {"seq": 112, "text": "申請 [承認] [拒否]",
+               "clicks": [{"index": 0, "text": "[承認]", "action": "run_command", "value": "/myplugin accept", "hover": "承認する"},
+                          {"index": 1, "text": "[拒否]", "action": "run_command", "value": "/myplugin deny"}]}}
+click_chat {"seq": 112, "text": "承認"}     → {"outcome": "command_sent", ...}
+```
+
+`click_chat` はゲーム本来のクリック処理を通すので、ゲームが確認を求めたり拒否したりする場合はそのとおりになります。
+
+| `outcome` | 意味 |
+|---|---|
+| `command_sent` | コマンドを送った |
+| `confirmation_required` | ゲームが確認画面を出した。クライアントが知らないコマンド(権限が無くコマンド一覧に無いものを含む)か、高い権限が要るコマンド。`screen.text` に理由、`screen.buttons` にボタンが入るので `click_button` で進める |
+| `blocked_signed_argument` | `/msg` や `/me` のように署名付きの引数を持つコマンドは、クリックからは実行できない(ゲームの仕様) |
+| `suggested` | `suggest_command`。チャット欄に入力されるだけなので、送るなら `value` を `send_command` に渡す |
+| `custom_action_sent` / `dialog_opened` | `custom` をサーバーに送った / `show_dialog` のダイアログが開いた |
+| `not_performed` | `open_url`・`copy_to_clipboard`・`open_file`。ブラウザやクリップボードなどゲームの外に作用するので、値を返すだけで実行しない |
 
 ### run_sequence
 
