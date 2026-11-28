@@ -134,6 +134,11 @@ public final class Screens {
             json.add("slots", slots);
             json.add("cursor", Describe.item(menu.getCarried()));
         }
+        // What the narrator would read: for confirmation and message screens this is the title plus the body text.
+        String narration = screen.getNarrationMessage().getString();
+        if (!narration.equals(json.get("title").getAsString())) {
+            json.addProperty("text", narration);
+        }
         List<AbstractButton> buttons = buttons(screen);
         if (!buttons.isEmpty()) {
             JsonArray array = new JsonArray();
