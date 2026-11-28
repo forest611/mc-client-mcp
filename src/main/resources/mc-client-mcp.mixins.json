@@ -15,6 +15,7 @@
     "KeyboardInputMixin",
     "MinecraftMixin",
     "MouseHandlerMixin",
+    "ScreenInvoker",
     "ServerVerifiedStateAccessor"
   ],
   "injectors": {

@@ -150,7 +150,8 @@ public final class EventHooks {
         JsonObject data = new JsonObject();
         data.addProperty("kind", kind);
         data.addProperty("text", text.getString());
-        McClientMcpMod.events().add("message", data);
+        List<ChatClicks.Part> clicks = ChatClicks.describe(text, data);
+        ChatClicks.remember(McClientMcpMod.events().add("message", data), clicks);
     }
 
     public static void entityDataUpdated(int entityId) {
